@@ -7,39 +7,83 @@
  *   - `role` is an enum used for authorization decisions ('consumer','investor','designer','admin')
  *   - `wallet_balance` and `kyc_verified` are simple account attributes
  */
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 const { Schema } = mongoose;
 
-// Schema definition with helpful defaults for development
-const userSchema = new Schema(
-  {
-    // Full name
-    name: { type: String, required: true },
-    // Unique email used for login
-    email: { type: String, required: true, unique: true },
-    // Hashed password (bcrypt)
-    passwordHash: { type: String },
-    // Role: limits what the user can do; 'admin' must be assigned explicitly
-    role: {
-      type: String,
-      enum: ["consumer", "investor", "designer", "admin"],
-      default: "consumer",
+// Sub-schemas
+const AddressSchema = new Schema(
+    {
+        street: { type: String },
+        city: { type: String },
+        state: { type: String },
+        zip: { type: String },
+        country: { type: String },
     },
-    // Monetary balance used by wallet features
-    wallet_balance: { type: Number, default: 0 },
-    // KYC flag for compliance flows
-    kyc_verified: { type: Boolean, default: false },
-  },
-  { timestamps: true },
+    { _id: false },
 );
 
-// Use existing compiled model when available (prevents OverwriteModelError in hot-reload)
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const ProfileSchema = new Schema(
+    {
+        phone: { type: String },
+        dob: { type: Date },
+    },
+    { _id: false },
+);
 
-// Export a minimal helper surface for the app to use (services/controllers call these)
+// Main user schema (timestamps managed by Mongoose)
+const UserSchema = new Schema(
+    {
+        name: { type: String, required: true, trim: true },
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true,
+        },
+        // Store the password hash but keep it excluded from query results by
+        // default (`select: false`). Explicit queries can request it when
+        // needed (e.g. during authentication) using `.select('+passwordHash')`.
+        passwordHash: { type: String, required: true, select: false },
+        role: {
+            type: String,
+            enum: ['consumer', 'investor', 'designer', 'admin'],
+            required: true,
+        },
+        isMobileVerified: { type: Boolean, default: false },
+        kycVerified: { type: Boolean, default: false },
+        status: {
+            type: String,
+            enum: ['pending', 'active', 'rejected'],
+            default: 'pending',
+        },
+        profile: { type: ProfileSchema, default: {} },
+        addresses: { type: [AddressSchema], default: [] },
+    },
+    { timestamps: true },
+);
+
+// Indexes
+UserSchema.index({ email: 1 }, { unique: true });
+
+// Use existing compiled model when available
+const User = mongoose.models.User || mongoose.model('User', UserSchema);
+
 module.exports = {
-  Model: User,
-  findAll: async () => User.find().lean(),
-  findById: async (id) => User.findById(id).lean(),
-  create: async (data) => User.create(data),
+    Model: User,
+    findAll: async () => User.find().lean(),
+    findById: async (id) => User.findById(id).lean(),
+    create: async (data) => User.create(data),
+    updateById: async (id, data) => {
+        // Update user and return the fresh document. We explicitly exclude
+        // `passwordHash` from the returned object to avoid accidental leaks.
+        const updated = await User.findByIdAndUpdate(
+            id,
+            { $set: data },
+            { new: true },
+        )
+            .select('-passwordHash')
+            .lean();
+        return updated;
+    },
 };

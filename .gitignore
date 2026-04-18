@@ -1,0 +1,19 @@
+node_modules/
+.env
+.DS_Store
+# Local env files
+.env.local
+.env.*.local
+
+# Logs
+*.log
+
+# Build output
+/dist
+/build
+
+# Next.js
+.next
+
+# IDE
+.vscode/

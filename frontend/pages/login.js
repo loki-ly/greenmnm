@@ -7,6 +7,7 @@
 //   All security/validation is enforced server-side.
 import { useState } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 
 export default function Login() {
     const [email, setEmail] = useState('demo@example.com');
@@ -36,8 +37,9 @@ export default function Login() {
                 body: JSON.stringify({ email: normalizedEmail, password }),
             });
             if (res.ok) {
-                // Redirect to products after successful login
-                router.push('/products');
+                // Redirect to products after successful login with full page reload
+                // This ensures all components refresh and pick up the new session
+                window.location.href = '/products';
             } else {
                 const data = await res.json();
                 setError(data && data.error ? data.error : 'Login failed');
@@ -50,45 +52,91 @@ export default function Login() {
     }
 
     return (
-        <main style={{ maxWidth: '480px', margin: '2rem auto' }}>
-            <div className="max-w-md mx-auto bg-white rounded shadow-sm p-6">
-                <h1 className="text-2xl font-bold mb-4">Sign in</h1>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="w-full border rounded px-3 py-2"
-                            autoComplete="email"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium mb-1">
-                            Password
-                        </label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="w-full border rounded px-3 py-2"
-                        />
-                    </div>
-                    <div>
+        <div className="min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+            <div className="max-w-md w-full bg-white rounded-xl shadow-sm p-8 md:p-12">
+                <div className="mb-10 text-center">
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-3">
+                        Welcome Back
+                    </h1>
+                    <p className="text-gray-600 text-base md:text-lg">
+                        Sign in to your Green Mart account
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Credentials Section */}
+                    <fieldset className="space-y-6">
+                        <div>
+                            <label
+                                htmlFor="email"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
+                                Email Address
+                            </label>
+                            <input
+                                id="email"
+                                type="email"
+                                placeholder="jane.doe@example.com"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                                autoComplete="email"
+                                className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
+                            />
+                        </div>
+
+                        <div>
+                            <label
+                                htmlFor="password"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
+                                Password
+                            </label>
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="••••••••"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                                autoComplete="current-password"
+                                className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
+                            />
+                        </div>
+                    </fieldset>
+
+                    {/* Submit Button */}
+                    <div className="pt-4">
                         <button
                             type="submit"
-                            className="w-full bg-blue-600 text-white py-2 rounded"
                             disabled={loading}
+                            className="w-full flex justify-center py-4 px-4 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600"
                         >
-                            {loading ? 'Signing in…' : 'Login'}
+                            {loading ? 'Signing in…' : 'Sign In'}
                         </button>
                     </div>
-                    {error && <p className="text-red-600">{error}</p>}
+
+                    {/* Error Message */}
+                    {error && (
+                        <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <p className="text-sm text-red-800">{error}</p>
+                        </div>
+                    )}
                 </form>
+
+                {/* Footer Links */}
+                <div className="mt-8 pt-6 border-t border-gray-200">
+                    <p className="text-center text-sm text-gray-600">
+                        Don&apos;t have an account?{' '}
+                        <Link
+                            href="/register"
+                            className="font-medium text-green-600 hover:text-green-700 transition-colors"
+                        >
+                            Create one
+                        </Link>
+                    </p>
+                </div>
             </div>
-        </main>
+        </div>
     );
 }

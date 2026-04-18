@@ -226,142 +226,292 @@ export default function CompleteProfile() {
         }
     }
 
+    if (loading) {
+        return (
+            <div className="min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+                <div className="max-w-2xl w-full bg-white rounded-xl shadow-sm p-8 md:p-12 text-center">
+                    <p className="text-gray-600">Loading your profile…</p>
+                </div>
+            </div>
+        );
+    }
+
     return (
-        <main style={{ maxWidth: '720px', margin: '2rem auto' }}>
-            <div className="bg-white rounded shadow-sm p-6">
-                <h1 className="text-2xl font-bold mb-4">
-                    Complete your profile
-                </h1>
-                {loading ? (
-                    <p>Loading…</p>
-                ) : (
-                    <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="min-h-screen flex flex-col items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
+            <div className="max-w-2xl w-full bg-white rounded-xl shadow-sm p-8 md:p-12">
+                <div className="mb-10 text-center">
+                    <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-3">
+                        Complete Your Profile
+                    </h1>
+                    <p className="text-gray-600 text-base md:text-lg">
+                        Finalize your information to access all features.
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-8">
+                    {/* Personal Information Section */}
+                    <fieldset className="space-y-6">
+                        <legend className="text-xl font-semibold text-gray-900 mb-4">
+                            Personal Information
+                        </legend>
+
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Name
+                            <label
+                                htmlFor="name"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
+                                Full Name
                             </label>
                             <input
+                                id="name"
+                                type="text"
+                                placeholder="Jane Doe"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                className="w-full border rounded px-3 py-2"
+                                required
+                                className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
+                            <label
+                                htmlFor="email"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
                                 Email (read-only)
                             </label>
                             <input
+                                id="email"
+                                type="email"
                                 value={email}
                                 readOnly
-                                className="w-full border rounded px-3 py-2 bg-gray-50"
+                                className="block w-full bg-gray-200 rounded-lg py-3 px-4 text-gray-700 cursor-not-allowed opacity-75"
                             />
                         </div>
 
-                        <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Phone
-                            </label>
-                            <input
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
-                                className="w-full border rounded px-3 py-2"
-                            />
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label
+                                    htmlFor="phone"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    Phone Number
+                                </label>
+                                <input
+                                    id="phone"
+                                    type="tel"
+                                    placeholder="+1 (555) 123-4567"
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value)}
+                                    autoComplete="tel"
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="dob"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    Date of Birth
+                                </label>
+                                <input
+                                    id="dob"
+                                    type="date"
+                                    value={dob}
+                                    onChange={(e) => setDob(e.target.value)}
+                                    max={new Date().toISOString().split('T')[0]}
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
+                                />
+                            </div>
                         </div>
+                    </fieldset>
+
+                    {/* Address Section */}
+                    <fieldset className="space-y-6">
+                        <legend className="text-xl font-semibold text-gray-900 mb-4">
+                            Primary Address
+                        </legend>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Date of birth
+                            <label
+                                htmlFor="street"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
+                                Street Address
                             </label>
                             <input
-                                type="date"
-                                value={dob}
-                                onChange={(e) => setDob(e.target.value)}
-                                className="w-full border rounded px-3 py-2"
-                                max={new Date().toISOString().split('T')[0]}
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium mb-1">
-                                Primary address
-                            </label>
-                            <input
-                                placeholder="Street"
+                                id="street"
+                                type="text"
+                                placeholder="123 Organic Way"
                                 value={street}
                                 onChange={(e) => setStreet(e.target.value)}
-                                className="w-full border rounded px-3 py-2 mb-2"
+                                className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
                             />
-                            <div className="grid grid-cols-2 gap-2">
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="md:col-span-2">
+                                <label
+                                    htmlFor="city"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    City
+                                </label>
                                 <input
-                                    placeholder="City"
+                                    id="city"
+                                    type="text"
+                                    placeholder="Metropolis"
                                     value={city}
                                     onChange={(e) => setCity(e.target.value)}
-                                    className="w-full border rounded px-3 py-2"
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
                                 />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="zip"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    Postal Code
+                                </label>
                                 <input
+                                    id="zip"
+                                    type="text"
+                                    placeholder="10001"
+                                    value={zip}
+                                    onChange={(e) => setZip(e.target.value)}
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label
+                                    htmlFor="state"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    State
+                                </label>
+                                <input
+                                    id="state"
+                                    type="text"
                                     placeholder="State"
                                     value={addrState}
                                     onChange={(e) =>
                                         setAddrState(e.target.value)
                                     }
-                                    className="w-full border rounded px-3 py-2"
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
                                 />
                             </div>
-                            <div className="grid grid-cols-2 gap-2 mt-2">
+
+                            <div>
+                                <label
+                                    htmlFor="country"
+                                    className="block text-sm font-medium text-gray-900 mb-2"
+                                >
+                                    Country
+                                </label>
                                 <input
-                                    placeholder="ZIP"
-                                    value={zip}
-                                    onChange={(e) => setZip(e.target.value)}
-                                    className="w-full border rounded px-3 py-2"
-                                />
-                                <input
+                                    id="country"
+                                    type="text"
                                     placeholder="Country"
                                     value={country}
                                     onChange={(e) => setCountry(e.target.value)}
-                                    className="w-full border rounded px-3 py-2"
+                                    className="block w-full bg-gray-100 rounded-lg py-3 px-4 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-600 focus:bg-white transition-colors"
                                 />
                             </div>
                         </div>
+                    </fieldset>
+
+                    {/* File Upload Section */}
+                    <fieldset className="space-y-6">
+                        <legend className="text-xl font-semibold text-gray-900 mb-4">
+                            Profile Photo
+                        </legend>
 
                         <div>
-                            <label className="block text-sm font-medium mb-1 col-span-7">
-                                Upload avatar / document (optional, max 50MB)
+                            <label
+                                htmlFor="avatar"
+                                className="block text-sm font-medium text-gray-900 mb-2"
+                            >
+                                Upload Avatar or Document (optional, max 50MB)
                             </label>
-                            <input
-                                type="file"
-                                className="w-min font-medium hover:cursor-pointer"
-                                onChange={handleFileChange}
-                            />
+                            <div className="flex items-center justify-center w-full">
+                                <label
+                                    htmlFor="avatar"
+                                    className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors"
+                                >
+                                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <span className="text-2xl mb-2">
+                                            📁
+                                        </span>
+                                        <p className="text-sm text-gray-600">
+                                            Click to upload or drag and drop
+                                        </p>
+                                    </div>
+                                    <input
+                                        id="avatar"
+                                        type="file"
+                                        className="hidden"
+                                        onChange={handleFileChange}
+                                    />
+                                </label>
+                            </div>
+
                             {previewUrl && (
-                                <div className="mt-2 ">
+                                <div className="mt-6">
+                                    <p className="text-sm font-medium text-gray-900 mb-3">
+                                        Preview:
+                                    </p>
                                     <img
                                         src={previewUrl}
                                         alt="preview"
-                                        style={{
-                                            maxWidth: 200,
-                                            maxHeight: 200,
-                                        }}
+                                        className="max-w-xs max-h-48 rounded-lg shadow-sm border border-gray-200"
                                     />
                                 </div>
                             )}
-                        </div>
 
-                        <div>
-                            <button
-                                type="submit"
-                                className="w-full bg-blue-600 text-white py-2 rounded"
-                                disabled={saving}
-                            >
-                                {saving ? 'Saving…' : 'Save profile'}
-                            </button>
+                            {file && (
+                                <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                                    <p className="text-sm text-blue-800">
+                                        <strong>File selected:</strong>{' '}
+                                        {file.name} (
+                                        {(file.size / 1024 / 1024).toFixed(2)}{' '}
+                                        MB)
+                                    </p>
+                                </div>
+                            )}
                         </div>
+                    </fieldset>
 
-                        {error && <p className="text-red-600">{error}</p>}
-                        {success && <p className="text-green-600">{success}</p>}
-                    </form>
-                )}
+                    {/* Submit Button */}
+                    <div className="pt-6">
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="w-full flex justify-center py-4 px-4 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-lg transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-600"
+                        >
+                            {saving ? 'Saving profile…' : 'Save Profile'}
+                        </button>
+                    </div>
+
+                    {/* Error Message */}
+                    {error && (
+                        <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <p className="text-sm text-red-800">{error}</p>
+                        </div>
+                    )}
+
+                    {/* Success Message */}
+                    {success && (
+                        <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <p className="text-sm text-green-800">{success}</p>
+                        </div>
+                    )}
+                </form>
             </div>
-        </main>
+        </div>
     );
 }

@@ -1,8 +1,0 @@
-{
-  "dependencies": {
-    "@tailwindcss/postcss": "^4.2.2",
-    "axios": "^1.15.0",
-    "postcss": "^8.5.10",
-    "tailwindcss": "^4.2.2"
-  }
-}

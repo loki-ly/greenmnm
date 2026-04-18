@@ -74,6 +74,10 @@ export default function Header() {
 							<span className="mr-4 text-gray-700">
 								Hi, {user.name || user.email}
 							</span>
+							{/* Quick link to complete profile after registration */}
+							<Link href="/complete-profile" className="mr-4 text-blue-600 hover:underline">
+								Complete profile
+							</Link>
 							<button
 								onClick={handleLogout}
 								className="px-3 py-1 bg-red-500 text-white rounded"

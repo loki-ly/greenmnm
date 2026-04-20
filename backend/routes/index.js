@@ -11,6 +11,7 @@ const authRoutes = require("./authRoutes");
 const uploadsRoutes = require("./uploadsRoutes");
 const adminRoutes = require("./adminRoutes");
 const squadRoutes = require("./squadRoutes");
+const chatRoutes = require("./chatRoutes");
 
 // Mount sub-routers
 router.use("/users", userRoutes);
@@ -19,5 +20,6 @@ router.use("/auth", authRoutes);
 router.use("/uploads", uploadsRoutes);
 router.use("/admin", adminRoutes);
 router.use("/squads", squadRoutes);
+router.use("/chats", chatRoutes);
 
 module.exports = router;

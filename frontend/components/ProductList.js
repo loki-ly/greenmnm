@@ -7,6 +7,7 @@ export default function ProductList({ products }) {
 		<div className="product-list">
 			{products.map((p) => (
 				<div key={p.id} className="product">
+					<img src={p.image} alt={p.name} />
 					<h3>{p.name}</h3>
 					<p>Price: ${p.price}</p>
 				</div>

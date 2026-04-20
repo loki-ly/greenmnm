@@ -8,10 +8,14 @@
 require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
+const { validateEnv } = require("./src/validators/schema");
+const { getRedisClient } = require("./src/config/redis");
 const app = express();
 const apiRoutes = require("./routes");
 const errorHandler = require("./middlewares/errorHandler");
 const connectDB = require("./db");
+
+const env = validateEnv();
 
 // Parse incoming JSON bodies
 app.use(express.json());
@@ -20,7 +24,7 @@ app.use(cookieParser());
 
 // Allow requests from the frontend (enable CORS for local dev)
 // This is intentionally permissive for local development only.
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || "http://localhost:3001";
+const FRONTEND_ORIGIN = env.FRONTEND_ORIGIN;
 app.use((req, res, next) => {
 	// Allow the frontend origin to make requests and send cookies
 	res.header("Access-Control-Allow-Origin", FRONTEND_ORIGIN);
@@ -29,7 +33,7 @@ app.use((req, res, next) => {
 	// Allow common headers used by the frontend
 	res.header(
 		"Access-Control-Allow-Headers",
-		"Origin, X-Requested-With, Content-Type, Accept, Authorization",
+		"Origin, X-Requested-With, Content-Type, Accept, Authorization, Idempotency-Key",
 	);
 	// Allow typical HTTP methods for a REST API
 	res.header(
@@ -46,10 +50,14 @@ app.use("/api", apiRoutes);
 // Global error handler for JSON API responses
 app.use(errorHandler);
 
+// Shared config and cache handles for future squad features.
+app.locals.env = env;
+app.locals.redis = getRedisClient();
+
 // Simple root health-check
 app.get("/", (req, res) => res.send("MVC Backend running"));
 
-const PORT = process.env.PORT || 3000;
+const PORT = env.PORT;
 
 /**
  * Start the server after connecting to the database.

@@ -18,7 +18,7 @@ const SquadMemberSchema = new Schema(
 		member_user_id: { type: String, required: true, index: true },
 		joined_at: { type: Date, default: Date.now },
 		order_id: { type: String, default: null },
-		pickup_qr_hash: { type: String, default: null },
+		pickup_qr_hash: { type: String, default: undefined },
 		pickup_status: {
 			type: String,
 			enum: SQUAD_MEMBER_PICKUP_STATUSES,

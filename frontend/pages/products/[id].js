@@ -167,14 +167,24 @@ export default function ProductDetails() {
 		);
 	}
 
-	const inStock = product.stock > 0;
-	const price = Number(product.price || product.base_price || 0);
-	const squadCapacity =
-		Number(product.current_squad_capacity || product.maxSquadSize || 0) ||
-		0;
-	const squadDiscount = Number(product.max_squad_discount || 0) * 100;
-	const averageRating = product.rating || 0;
-	const reviewCount = product.reviewsCount || 0;
+
+	// Adapt to new schema - support both old and new field names
+	const inStock = true; // New schema doesn't include stock, assume available
+	const price = product["Product Price"] ? parseFloat(product["Product Price"].replace(/[^\d.]/g, "")) : (product.price || 0);
+	const squadCapacity = product.current_squad_capacity || null;
+	const squadDiscount = product.max_squad_discount || null;
+	const ratingString = product["Product Ratings"] || "";
+	const averageRating = ratingString ? parseFloat(ratingString.split(" ")[0]) : 0;
+	const reviewCount = ratingString ? parseInt(ratingString.replace(/\D/g, "")) : 0;
+	const title = product.Title || product.name || "Product";
+	const manufacturer = product["Product Manufacturer"] || "";
+	const hdImage = product["Product HD Image"] || product["Product Thumbnail"] || product.image || "";
+	const category = product.Category || product.categories?.[0] || "Uncategorized";
+	const description = product["Product Description"] || product.description || "";
+	const offer = product.Offer || "";
+	const previousPrice = product["Product Previous Price"] || "";
+	const sku = product["Product SKU"] || product.sku || "N/A";
+	const stock = product.stock || 0;
 
 	return (
 		<div className="pt-24 min-h-screen bg-slate-50 dark:bg-slate-900 pb-16">
@@ -191,10 +201,10 @@ export default function ProductDetails() {
 				<div className="grid md:grid-cols-2 gap-8 mb-8">
 					{/* Product Image */}
 					<div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 flex items-center justify-center">
-						{product.image ? (
+						{hdImage ? (
 							<img
-								src={product.image}
-								alt={product.name}
+								src={hdImage}
+								alt={title}
 								className="w-full h-auto max-h-96 object-contain"
 								onError={(e) => {
 									e.target.style.display = "none";
@@ -212,14 +222,18 @@ export default function ProductDetails() {
 						{/* Header Info */}
 						<div>
 							<h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
-								{product.name}
-							</h1>
-							<p className="text-slate-600 dark:text-slate-400 mb-4">
-								{product.brand && `By ${product.brand}`}
-							</p>
+							   {title}
+						</h1>
+						<p className="text-slate-600 dark:text-slate-400 mb-4">
+							   {manufacturer && `By ${manufacturer}`}
+						</p>
 
-							{/* Rating */}
-							<div className="flex items-center gap-2 mb-4">
+						{/* Offer Badge */}
+						{offer && (
+							<div className="inline-block mb-4 bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold">
+								{offer}
+							</div>
+						)}
 								<div className="flex items-center">
 									{Array.from({ length: 5 }).map((_, i) => (
 										<span
@@ -243,20 +257,14 @@ export default function ProductDetails() {
 
 						{/* Price Section */}
 						<div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
-							<div className="text-4xl font-bold text-slate-900 dark:text-white mb-2">
-								${price.toFixed(2)}
+							       <div className="text-4xl font-bold text-slate-900 dark:text-white mb-2">
+								       {product["Product Price"]}
+							       </div>
+						{previousPrice && (
+							<div className="text-sm text-gray-400 line-through mb-2">
+								{previousPrice}
 							</div>
-							<div className="text-sm text-slate-600 dark:text-slate-400">
-								{inStock ? (
-									<span className="text-green-600 dark:text-green-400 font-medium">
-										✓ In Stock ({product.stock} available)
-									</span>
-								) : (
-									<span className="text-red-600 dark:text-red-400 font-medium">
-										Out of Stock
-									</span>
-								)}
-							</div>
+						)}
 						</div>
 
 						{/* Squad Purchase */}
@@ -365,80 +373,73 @@ export default function ProductDetails() {
 				</div>
 
 				{/* Description Section */}
-				{product.description && (
-					<div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 mb-8 border border-slate-200 dark:border-slate-700">
-						<h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-							Description
-						</h2>
-						<p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-							{product.description}
-						</p>
-					</div>
-				)}
+			{description && (
+				<div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 mb-8 border border-slate-200 dark:border-slate-700">
+					<h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+						Description
+					</h2>
+					<p className="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
+						{description}
+					</p>
+				</div>
+			)}
 
 				{/* Product Details Table */}
-				<div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 border border-slate-200 dark:border-slate-700">
-					<h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-						Product Details
-					</h2>
-					<div className="grid md:grid-cols-2 gap-4">
-						<div className="space-y-3">
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									Brand
-								</span>
-								<span className="text-slate-900 dark:text-white">
-									{product.brand || "N/A"}
-								</span>
-							</div>
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									Category
-								</span>
-								<span className="text-slate-900 dark:text-white">
-									{product.category || "N/A"}
-								</span>
-							</div>
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									SKU
-								</span>
-								<span className="text-slate-900 dark:text-white">
-									{product.sku || "N/A"}
-								</span>
-							</div>
+			<div className="bg-white dark:bg-slate-800 rounded-lg shadow p-6 border border-slate-200 dark:border-slate-700 mb-8">
+				<h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
+					Product Details
+				</h2>
+				<div className="grid md:grid-cols-2 gap-4">
+					<div className="space-y-3">
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								Brand
+							</span>
+							<span className="text-slate-900 dark:text-white">
+								{manufacturer || "N/A"}
+							</span>
 						</div>
-						<div className="space-y-3">
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									Stock
-								</span>
-								<span className="text-slate-900 dark:text-white">
-									{product.stock} units
-								</span>
-							</div>
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									Status
-								</span>
-								<span
-									className={`px-2 py-1 rounded text-sm font-semibold ${
-										product.isActive
-											? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
-											: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
-									}`}
-								>
-									{product.isActive ? "Active" : "Inactive"}
-								</span>
-							</div>
-							<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
-								<span className="font-medium text-slate-700 dark:text-slate-300">
-									Rating
-								</span>
-								<span className="text-slate-900 dark:text-white">
-									{averageRating.toFixed(1)} / 5.0
-								</span>
-							</div>
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								Category
+							</span>
+							<span className="text-slate-900 dark:text-white">
+								{category}
+							</span>
+						</div>
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								SKU
+							</span>
+							<span className="text-slate-900 dark:text-white">
+								{sku}
+							</span>
+						</div>
+					</div>
+					<div className="space-y-3">
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								Stock
+							</span>
+							<span className="text-slate-900 dark:text-white">
+								{stock > 0 ? `${stock} units` : "Out of Stock"}
+							</span>
+						</div>
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								Status
+							</span>
+							<span className={`px-2 py-1 rounded text-sm font-semibold ${inStock ? "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300" : "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"}`}>
+								{inStock ? "Available" : "Unavailable"}
+							</span>
+						</div>
+						<div className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+							<span className="font-medium text-slate-700 dark:text-slate-300">
+								Rating
+							</span>
+							<span className="text-slate-900 dark:text-white">
+								{averageRating.toFixed(1)} / 5.0
+							</span>
 						</div>
 					</div>
 				</div>

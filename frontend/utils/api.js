@@ -23,9 +23,14 @@ export async function apiCall(url, options = {}) {
 			const error = await response.json().catch(() => ({
 				error: `HTTP ${response.status}`,
 			}));
-			const enrichedError = new Error(
-				error.error || `Request failed with status ${response.status}`,
-			);
+			let errorMessage = error.error || `Request failed with status ${response.status}`;
+			
+			// Include validation details if available
+			if (error.details && Array.isArray(error.details)) {
+				errorMessage = `${errorMessage}: ${error.details.join(", ")}`;
+			}
+			
+			const enrichedError = new Error(errorMessage);
 			enrichedError.status = response.status;
 			enrichedError.payload = error;
 			throw enrichedError;

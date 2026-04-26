@@ -109,6 +109,60 @@ module.exports = {
 	},
 
 	/**
+	 * Get a specific chat by ID
+	 * Returns chat info with participant details
+	 * Verifies user is a chat member
+	 */
+	getChatById: async (userId, chatId) => {
+		if (!userId || !chatId) throw new Error('userId and chatId are required');
+
+		try {
+			// Get channel from GetStream
+			const serverClient = getStreamConfig.serverClient;
+			const channel = serverClient.channel('messaging', chatId);
+			const channelData = await channel.query();
+
+			// Verify user is member of chat
+			if (!channelData.members?.map((m) => m.user_id).includes(userId)) {
+				throw new Error('Access denied - not a chat member');
+			}
+
+			// Get other participant ID
+			const otherUserId = channelData.members?.find((m) => m.user_id !== userId)?.user_id;
+
+			if (!otherUserId) {
+				throw new Error('Could not find other participant');
+			}
+
+			// Fetch other user details from MongoDB
+			const otherUser = await userModel.findById(otherUserId);
+
+			return {
+				id: channelData.id,
+				participantId: otherUserId,
+				participantName: otherUser?.name || 'Unknown User',
+				participantRole: otherUser?.role,
+				participantEmail: otherUser?.email,
+				lastMessage: channelData.last_message?.text,
+				lastMessageAt: channelData.last_message?.created_at,
+				memberCount: channelData.member_count,
+				createdAt: channelData.created_at,
+				updatedAt: channelData.updated_at,
+			};
+		} catch (err) {
+			console.error('Failed to get chat by ID:', err);
+			if (err.message.includes('not a chat member')) {
+				const error = new Error('Access denied - not a chat member');
+				error.status = 403;
+				throw error;
+			}
+			const error = new Error('Chat not found');
+			error.status = 404;
+			throw error;
+		}
+	},
+
+	/**
 	 * Start or get an existing 1:1 chat
 	 * Creates channel in GetStream if it doesn't exist
 	 */

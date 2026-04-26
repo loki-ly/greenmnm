@@ -38,36 +38,29 @@ export default function ChatPage() {
 
 	// Fetch chat info to get participant name
 	useEffect(() => {
-		if (!id || !currentUser) return;
+		if (!id) return;
 
 		async function fetchChatInfo() {
 			try {
 				const response = await axios.get(
-					`http://localhost:3000/api/chats`,
+					`http://localhost:3000/api/chats/${id}`,
 					{
 						withCredentials: true,
 					}
 				);
 
-				const chats = response.data.chats || [];
-				// Extract channel ID from the path (might be different format)
-				const chat = chats.find((c) => c.id === id);
-
-				if (chat) {
-					setParticipantName(chat.participantName);
-				} else {
-					setError('Chat not found');
-				}
+				const chat = response.data;
+				setParticipantName(chat.participantName);
+				setLoading(false);
 			} catch (err) {
 				console.error('Failed to fetch chat info:', err);
-				setError('Failed to load chat');
-			} finally {
+				setError('Chat not found');
 				setLoading(false);
 			}
 		}
 
 		fetchChatInfo();
-	}, [id, currentUser]);
+	}, [id]);
 
 	if (!router.isReady) {
 		return (

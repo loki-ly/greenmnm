@@ -203,6 +203,36 @@ exports.markAsRead = async (req, res, next) => {
 };
 
 /**
+ * GET /api/chats/:chatId
+ * Get a specific chat by ID with participant info
+ * Requires user to be a chat participant
+ */
+exports.getChat = async (req, res, next) => {
+	try {
+		if (!req.user || !req.user.id) {
+			return res.status(401).json({ error: 'Unauthorized' });
+		}
+
+		const { chatId } = req.params;
+
+		if (!chatId) {
+			return res.status(400).json({ error: 'chatId is required' });
+		}
+
+		const chat = await chatService.getChatById(req.user.id, chatId);
+		res.json(chat);
+	} catch (err) {
+		if (err.status === 403) {
+			return res.status(403).json({ error: err.message });
+		}
+		if (err.status === 404) {
+			return res.status(404).json({ error: err.message });
+		}
+		next(err);
+	}
+};
+
+/**
  * GET /api/chats/:chatId/token
  * Generate a GetStream token for frontend WebSocket connection
  * Used by frontend to connect to real-time chat

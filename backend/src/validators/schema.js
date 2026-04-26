@@ -27,6 +27,9 @@ const envSchema = z.object({
 	AWS_REGION: z.string().min(1).optional(),
 	S3_BUCKET: z.string().optional(),
 	UPLOADS_DIR: z.string().optional(),
+	GETSTREAM_API_KEY: z.string().min(1, "GETSTREAM_API_KEY is required"),
+	GETSTREAM_API_SECRET: z.string().min(1, "GETSTREAM_API_SECRET is required"),
+	GETSTREAM_APP_ID: z.coerce.number().int().positive("GETSTREAM_APP_ID must be a positive number"),
 });
 
 const createSquadSchema = z.object({
@@ -58,6 +61,34 @@ const squadCapacitySchema = z.object({
 		.default(DEFAULT_SQUAD_CAPACITY),
 });
 
+// Chat validation schemas
+const startChatSchema = z.object({
+	targetUserId: objectIdOrKeySchema,
+});
+
+const sendMessageSchema = z.object({
+	text: z
+		.string()
+		.trim()
+		.min(1, "Message cannot be empty")
+		.max(5000, "Message cannot exceed 5000 characters"),
+	attachments: z
+		.array(
+			z.object({
+				url: z.string().url(),
+				type: z.string().optional(),
+				name: z.string().optional(),
+				size: z.number().positive().optional(),
+			})
+		)
+		.optional()
+		.default([]),
+});
+
+const chatIdParamsSchema = z.object({
+	chatId: objectIdOrKeySchema,
+});
+
 function validateEnv(env = process.env) {
 	return envSchema.parse(env);
 }
@@ -72,4 +103,7 @@ module.exports = {
 	verifyPickupSchema,
 	squadCapacitySchema,
 	objectIdOrKeySchema,
+	startChatSchema,
+	sendMessageSchema,
+	chatIdParamsSchema,
 };

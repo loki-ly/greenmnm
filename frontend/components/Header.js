@@ -126,6 +126,17 @@ export default function Header() {
 
 					{/* Right Actions */}
 					<div className="flex items-center gap-2 md:gap-4">
+						{/* Chat */}
+						{user && (
+							<Link
+								href="/chat"
+								className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-400 hover:text-teal-600 relative"
+								title="Messages"
+							>
+								💬
+							</Link>
+						)}
+
 						{/* Shopping Cart */}
 						<button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-400 hover:text-teal-600">
 							🛒

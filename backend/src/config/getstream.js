@@ -247,6 +247,142 @@ async function searchUsers(searchTerm, excludeUserId, filterRole = null) {
 	}
 }
 
+/**
+ * ==================== ACTIVITY FEEDS METHODS ====================
+ * For social feed features (posts, likes, comments, ratings)
+ */
+
+/**
+ * Create an activity for a post
+ * @param {string} userId - User ID (actor)
+ * @param {string} postId - Post ID (object)
+ * @param {string} caption - Post caption
+ * @param {string} pictureUrl - Picture URL (optional)
+ * @param {string} userName - User name
+ * @returns {Promise<Object>} Activity object
+ */
+async function createActivity(userId, postId, caption, pictureUrl, userName) {
+	if (!userId || !postId) {
+		throw new Error('userId and postId are required');
+	}
+
+	try {
+		// Get or create the flat feed for global posts
+		const feed = serverClient.feed('flat', 'global');
+
+		// Create activity
+		const activity = await feed.addActivity({
+			actor: userId,
+			verb: 'post',
+			object: postId,
+			target: 'feeds:global',
+			foreign_id: `post:${postId}`,
+			time: new Date().toISOString(),
+			data: {
+				caption,
+				pictureUrl: pictureUrl || null,
+				userName,
+			},
+		});
+
+		return activity;
+	} catch (err) {
+		console.error(`Failed to create activity for post ${postId}:`, err);
+		throw err;
+	}
+}
+
+/**
+ * Add a reaction to an activity (like, comment, rate)
+ * @param {string} activityId - Activity ID
+ * @param {string} userId - User ID
+ * @param {string} type - Reaction type (like, comment, rate)
+ * @param {Object} data - Reaction data (optional, for comment/rate details)
+ * @returns {Promise<Object>} Reaction object
+ */
+async function addActivityReaction(activityId, userId, type, data = {}) {
+	if (!activityId || !userId || !type) {
+		throw new Error('activityId, userId, and type are required');
+	}
+
+	try {
+		const reaction = await serverClient.reactions.add(type, activityId, {
+			userId,
+			...data,
+		});
+
+		return reaction;
+	} catch (err) {
+		console.error(`Failed to add ${type} reaction:`, err);
+		throw err;
+	}
+}
+
+/**
+ * Remove a reaction from an activity
+ * @param {string} reactionId - Reaction ID
+ * @returns {Promise<void>}
+ */
+async function removeActivityReaction(reactionId) {
+	if (!reactionId) {
+		throw new Error('reactionId is required');
+	}
+
+	try {
+		await serverClient.reactions.delete(reactionId);
+	} catch (err) {
+		console.error(`Failed to remove reaction:`, err);
+		throw err;
+	}
+}
+
+/**
+ * Get global activity feed (all posts)
+ * @param {number} limit - Number of activities to fetch
+ * @param {number} offset - Offset for pagination
+ * @returns {Promise<Object>} Feed response with activities
+ */
+async function getGlobalActivityFeed(limit = 10, offset = 0) {
+	try {
+		const feed = serverClient.feed('flat', 'global');
+		const response = await feed.get({
+			limit,
+			offset,
+		});
+
+		return response;
+	} catch (err) {
+		console.error(`Failed to get global feed:`, err);
+		throw err;
+	}
+}
+
+/**
+ * Get user's personalized feed
+ * @param {string} userId - User ID
+ * @param {number} limit - Number of activities to fetch
+ * @param {number} offset - Offset for pagination
+ * @returns {Promise<Object>} Feed response
+ */
+async function getUserActivityFeed(userId, limit = 10, offset = 0) {
+	if (!userId) {
+		throw new Error('userId is required');
+	}
+
+	try {
+		const feed = serverClient.feed('flat', userId);
+		const response = await feed.get({
+			limit,
+			offset,
+		});
+
+		return response;
+	} catch (err) {
+		console.error(`Failed to get user feed:`, err);
+		throw err;
+	}
+}
+
 module.exports = {
 	serverClient,
 	generateGetStreamToken,
@@ -257,4 +393,10 @@ module.exports = {
 	markMessageAsRead,
 	listUserChannels,
 	searchUsers,
+	// Activity Feeds methods
+	createActivity,
+	addActivityReaction,
+	removeActivityReaction,
+	getGlobalActivityFeed,
+	getUserActivityFeed,
 };

@@ -89,6 +89,52 @@ const chatIdParamsSchema = z.object({
 	chatId: objectIdOrKeySchema,
 });
 
+// Post validation schemas
+const createPostSchema = z.object({
+	caption: z
+		.string()
+		.trim()
+		.min(1, "Caption is required")
+		.max(500, "Caption cannot exceed 500 characters"),
+});
+
+const updatePostSchema = z.object({
+	caption: z
+		.string()
+		.trim()
+		.min(1, "Caption is required")
+		.max(500, "Caption cannot exceed 500 characters"),
+});
+
+const addCommentSchema = z.object({
+	text: z
+		.string()
+		.trim()
+		.min(1, "Comment cannot be empty")
+		.max(500, "Comment cannot exceed 500 characters"),
+});
+
+const ratePostSchema = z.object({
+	rating: z
+		.number()
+		.int()
+		.min(1, "Rating must be at least 1")
+		.max(5, "Rating cannot exceed 5"),
+});
+
+const postIdParamsSchema = z.object({
+	postId: objectIdOrKeySchema,
+});
+
+const commentIdParamsSchema = z.object({
+	postId: objectIdOrKeySchema,
+	commentId: objectIdOrKeySchema,
+});
+
+const notificationIdParamsSchema = z.object({
+	notificationId: objectIdOrKeySchema,
+});
+
 function validateEnv(env = process.env) {
 	return envSchema.parse(env);
 }
@@ -106,4 +152,12 @@ module.exports = {
 	startChatSchema,
 	sendMessageSchema,
 	chatIdParamsSchema,
+	// Post schemas
+	createPostSchema,
+	updatePostSchema,
+	addCommentSchema,
+	ratePostSchema,
+	postIdParamsSchema,
+	commentIdParamsSchema,
+	notificationIdParamsSchema,
 };

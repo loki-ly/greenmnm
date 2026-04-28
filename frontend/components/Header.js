@@ -7,12 +7,16 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
+import { useNotifications } from "../hooks/usePost";
 
 export default function Header() {
 	const [user, setUser] = useState(null);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 	const router = useRouter();
 	const isSquadsPath = router.pathname.startsWith("/squads");
+	const isFeedsPath = router.pathname.startsWith("/feeds");
+	// Only fetch notifications when user is logged in
+	const { unreadCount } = useNotifications(!!user);
 
 	useEffect(() => {
 		let mounted = true;
@@ -80,6 +84,16 @@ export default function Header() {
 								Products
 							</Link>
 							<Link
+								href="/feeds"
+								className={`pb-1 transition-colors ${
+									isFeedsPath
+										? "text-teal-600 dark:text-teal-300 border-b-2 border-teal-500"
+										: "text-slate-600 dark:text-slate-400 hover:text-teal-600 hover:bg-slate-50 dark:hover:bg-slate-800 px-2 py-1 rounded"
+								}`}
+							>
+								Community Feed
+							</Link>
+							<Link
 								href="/squads"
 								className={`pb-1 transition-colors ${
 									isSquadsPath
@@ -143,10 +157,20 @@ export default function Header() {
 						</button>
 
 						{/* Notifications */}
-						<button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-400 hover:text-teal-600">
+					{user && (
+						<Link
+							href="/feeds"
+							className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-400 hover:text-teal-600 relative"
+							title="Notifications"
+						>
 							🔔
-						</button>
-
+							{unreadCount > 0 && (
+								<span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+									{unreadCount > 9 ? '9+' : unreadCount}
+								</span>
+							)}
+						</Link>
+					)}
 						{/* User Account */}
 						<div className="relative">
 							<button

@@ -20,7 +20,7 @@ const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '7d';
 function signToken(user) {
     // Include role so clients and middlewares can make authorization decisions
     return jwt.sign(
-        { id: user._id, email: user.email, role: user.role },
+        { id: user._id, email: user.email, role: user.role, name: user.name },
         JWT_SECRET,
         {
             expiresIn: JWT_EXPIRES_IN,

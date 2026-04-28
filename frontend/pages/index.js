@@ -41,12 +41,18 @@ export default function Home({ products = [] }) {
 						Fast, local demo store to showcase product listings and
 						authentication flows.
 					</p>
-					<div className="flex gap-4 justify-center">
+					<div className="flex gap-4 justify-center flex-wrap">
 						<Link
 							href="/products"
 							className="inline-block px-6 py-3 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
 						>
 							Browse Products
+						</Link>
+						<Link
+							href="/feeds"
+							className="inline-block px-6 py-3 bg-green-600 text-white rounded hover:bg-green-700 transition-colors"
+						>
+							📰 Community Feed
 						</Link>
 						{user && (
 							<Link

@@ -6,9 +6,9 @@ const {
 } = require("../types");
 
 const objectIdOrKeySchema = z
-	.string()
-	.trim()
-	.min(1, "A valid identifier is required");
+	.union([z.string(), z.number()])
+	.transform(val => String(val).trim())
+	.refine(val => val.length > 0, "A valid identifier is required");
 
 const envSchema = z.object({
 	NODE_ENV: z

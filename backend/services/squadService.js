@@ -60,31 +60,72 @@ function isTransactionUnsupported(error) {
 }
 
 async function findProductByIdentifier(productIdentifier) {
+	console.log("🔍 findProductByIdentifier called with:", productIdentifier);
+
+	// Try to find by MongoDB _id first (most reliable)
+	if (mongoose.Types.ObjectId.isValid(productIdentifier)) {
+		console.log("  ✓ Valid ObjectId format, attempting findById...");
+		let product = await productModel.findById(productIdentifier);
+		if (product) {
+			console.log("  ✅ Found by ObjectId");
+			return product;
+		}
+	}
+
+	// Try to find by direct _id lookup even if invalid format (handles numeric strings)
+	try {
+		console.log("  • Attempting direct findById (fallback)...");
+		let product = await productModel.findById(productIdentifier);
+		if (product) {
+			console.log("  ✅ Found by direct _id lookup");
+			return product;
+		}
+	} catch (e) {
+		console.log("  ✗ Direct _id lookup failed (expected for invalid format):", e.message);
+	}
+
+	// Try to find by product_id field
+	console.log("  • Attempting findByProductId...");
 	let product = await productModel.findByProductId(productIdentifier);
 	if (product) {
+		console.log("  ✅ Found by product_id field");
 		return product;
 	}
 
-	if (mongoose.Types.ObjectId.isValid(productIdentifier)) {
-		product = await productModel.findById(productIdentifier);
+	// Try to find by numeric Product ID field
+	const numericId = parseInt(productIdentifier, 10);
+	if (!isNaN(numericId)) {
+		console.log("  • Attempting find by numeric Product ID:", numericId);
+		product = await productModel.Model.findOne({
+			"Product ID": numericId,
+		}).lean();
+		if (product) {
+			console.log("  ✅ Found by numeric Product ID");
+			return product;
+		}
 	}
 
-	return product;
+	console.log("  ❌ Product not found after all lookup attempts");
+	return null;
 }
 
 async function createSquad({ leaderUserId, productId }) {
-	await connectRedis();
+	console.log("👥 createSquad called | leaderUserId:", leaderUserId, "| productId:", productId);
+	const redis = await connectRedis();
 
 	const [leader, product] = await Promise.all([
 		userModel.findById(leaderUserId),
 		findProductByIdentifier(productId),
 	]);
 
+	console.log("  Leader found:", !!leader, "| Product found:", !!product);
+
 	if (!leader) {
 		return { error: { status: 404, message: "Leader user not found" } };
 	}
 
 	if (!product) {
+		console.log("  ❌ Product lookup failed for ID:", productId);
 		return { error: { status: 404, message: "Product not found" } };
 	}
 
@@ -103,31 +144,76 @@ async function createSquad({ leaderUserId, productId }) {
 		};
 	}
 
-	const capacity = await resolveProductCapacity(product);
-	const expiresAt = new Date(Date.now() + SQUAD_EXPIRY_SECONDS * 1000);
+	// Enforce per-user cooldown: one squad per 3 hours (skip in development)
+	const COOLDOWN_SECONDS = 3 * 60 * 60; // 3 hours
+	const cooldownKey = `squad:create:cooldown:${String(leader._id)}`;
+	const isDev = process.env.NODE_ENV !== "production";
 
-	const squad = await squadModel.create({
-		leader_user_id: String(leader._id),
-		product_id: product.product_id || String(product._id),
-		expires_at: expiresAt,
-		capacity_locked: capacity,
-		shipping_address_snapshot: shippingAddress,
-	});
+	if (isDev) {
+		console.log("⏭️  Development mode: skipping rate limit cooldown");
+	} else {
+		// Enforce cooldown in production
+		const reserved = await redis.set(
+			cooldownKey,
+			"1",
+			"NX",
+			"EX",
+			COOLDOWN_SECONDS,
+		);
 
-	await initializeSquadState(squad.squad_id, secondsUntil(expiresAt));
-	await enqueueSquadExpiryJob(squad.squad_id, expiresAt);
+		if (!reserved) {
+			const ttl = await redis.ttl(cooldownKey);
+			const remaining = Math.max(1, ttl || 0);
+			const hours = Math.floor(remaining / 3600);
+			const minutes = Math.ceil((remaining % 3600) / 60);
+			const human = `${hours}h ${minutes}m`;
+			return {
+				error: {
+					status: 429,
+					message: `Squad creation rate limit: try again in ${human}`,
+				},
+			};
+		}
+	}
 
-	return {
-		data: {
-			squad_id: squad.squad_id,
-			product_id: squad.product_id,
-			status: squad.status,
-			expires_at: squad.expires_at,
-			capacity_locked: squad.capacity_locked,
-			min_threshold: squad.min_threshold,
-			share_url: `${process.env.FRONTEND_ORIGIN || "http://localhost:3001"}/squads/${squad.squad_id}`,
-		},
-	};
+	try {
+		const capacity = await resolveProductCapacity(product);
+		const expiresAt = new Date(Date.now() + SQUAD_EXPIRY_SECONDS * 1000);
+
+		const squad = await squadModel.create({
+			leader_user_id: String(leader._id),
+			product_id: product.product_id || String(product._id),
+			expires_at: expiresAt,
+			capacity_locked: capacity,
+			shipping_address_snapshot: shippingAddress,
+		});
+
+		await initializeSquadState(squad.squad_id, secondsUntil(expiresAt));
+		await enqueueSquadExpiryJob(squad.squad_id, expiresAt);
+
+		return {
+			data: {
+				squad_id: squad.squad_id,
+				product_id: squad.product_id,
+				status: squad.status,
+				expires_at: squad.expires_at,
+				capacity_locked: squad.capacity_locked,
+				min_threshold: squad.min_threshold,
+				share_url: `${process.env.FRONTEND_ORIGIN || "http://localhost:3001"}/squads/${squad.squad_id}`,
+			},
+		};
+	} catch (err) {
+		// Creation failed — remove cooldown so user can retry (only in production)
+		if (!isDev) {
+			try {
+				await redis.del(cooldownKey);
+			} catch (e) {
+				console.error("Failed to remove cooldown key:", e.message);
+			}
+		}
+
+		throw err;
+	}
 }
 
 async function getSquadStatus(squadId) {

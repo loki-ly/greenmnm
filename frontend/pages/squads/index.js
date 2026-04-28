@@ -18,6 +18,8 @@ export default function MySquadsPage() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [squads, setSquads] = useState([]);
+	const [squadLink, setSquadLink] = useState("");
+	const [joiningSquad, setJoiningSquad] = useState(false);
 
 	useEffect(() => {
 		let mounted = true;
@@ -57,6 +59,54 @@ export default function MySquadsPage() {
 		};
 	}, [router]);
 
+	// Live countdown: decrement remaining_sec locally every second
+	useEffect(() => {
+		const intervalId = setInterval(() => {
+			setSquads((prev) =>
+				prev.map((s) => {
+					const rem = Number(s.remaining_sec || 0);
+					if (rem <= 0) return s;
+					return { ...s, remaining_sec: Math.max(0, rem - 1) };
+				}),
+			);
+		}, 1000);
+
+		return () => clearInterval(intervalId);
+	}, []);
+
+	const handleJoinSquadViaLink = (e) => {
+		e.preventDefault();
+		setError("");
+		setJoiningSquad(true);
+
+		try {
+			let squadId = squadLink.trim();
+
+			if (squadLink.includes("http")) {
+				const url = new URL(squadLink);
+				const pathParts = url.pathname.split("/");
+				squadId = pathParts[pathParts.length - 1];
+			} else if (squadLink.includes("/squads/")) {
+				const pathMatch = squadLink.match(/\/squads\/([^/?]+)/);
+				if (pathMatch) {
+					squadId = pathMatch[1];
+				}
+			}
+
+			if (!squadId || squadId.length === 0) {
+				setError("Invalid squad link. Please check and try again.");
+				setJoiningSquad(false);
+				return;
+			}
+
+			router.push(`/squads/${squadId}?join=true`);
+		} catch (err) {
+			setError("Invalid squad link. Please check and try again.");
+			console.error(err);
+			setJoiningSquad(false);
+		}
+	};
+
 	return (
 		<div className="pt-24 min-h-screen bg-slate-50 pb-14">
 			<div className="max-w-5xl mx-auto px-4">
@@ -75,6 +125,37 @@ export default function MySquadsPage() {
 					>
 						Browse products
 					</Link>
+				</div>
+				{/* Squad Link Input Section */}
+				<div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6 mb-6">
+					<div className="max-w-2xl">
+						<h2 className="text-lg font-bold text-blue-900 mb-2">
+							Have a Squad Link?
+						</h2>
+						<p className="text-sm text-blue-700 mb-4">
+							Paste a squad link from a friend to join their squad and buy together!
+						</p>
+						<form onSubmit={handleJoinSquadViaLink} className="flex gap-2">
+							<input
+								type="text"
+								placeholder="Paste squad link here (e.g., https://yoursite.com/squads/abc123?join=true)"
+								value={squadLink}
+								onChange={(e) => setSquadLink(e.target.value)}
+								disabled={joiningSquad}
+								className="flex-1 px-4 py-2 rounded border border-blue-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+							/>
+							<button
+								type="submit"
+								disabled={joiningSquad || !squadLink.trim()}
+								className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white rounded font-medium text-sm transition-colors"
+							>
+								{joiningSquad ? "Joining..." : "Join Squad"}
+							</button>
+						</form>
+						<p className="text-xs text-blue-600 mt-2">
+							💡 By joining a squad, you commit to purchasing this product as part of the group
+						</p>
+					</div>
 				</div>
 
 				{error && (

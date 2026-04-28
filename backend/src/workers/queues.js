@@ -54,7 +54,7 @@ async function enqueueSquadExpiryJob(squadId, expiresAt) {
 		"squad-expiry",
 		{ squadId, scheduledFor: new Date(expiresAt).toISOString() },
 		{
-			jobId: `squad-expiry:${squadId}`,
+			jobId: `squad-expiry-${squadId}`,
 			delay: toDelay(expiresAt),
 		},
 	);
@@ -65,7 +65,7 @@ async function enqueueGraceExpiryJob(squadId, delayMs = 5 * 60 * 1000) {
 		"squad-expiry-grace",
 		{ squadId, grace: true },
 		{
-			jobId: `squad-expiry:${squadId}:grace`,
+			jobId: `squad-expiry-${squadId}-grace`,
 			delay: Math.max(0, delayMs),
 		},
 	);

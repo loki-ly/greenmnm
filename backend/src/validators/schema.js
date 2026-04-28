@@ -1,0 +1,75 @@
+const { z } = require("zod");
+const {
+	MAX_SQUAD_CAPACITY,
+	MIN_SQUAD_CAPACITY,
+	DEFAULT_SQUAD_CAPACITY,
+} = require("../types");
+
+const objectIdOrKeySchema = z
+	.string()
+	.trim()
+	.min(1, "A valid identifier is required");
+
+const envSchema = z.object({
+	NODE_ENV: z
+		.enum(["development", "test", "production"])
+		.default("development"),
+	PORT: z.coerce.number().int().positive().default(3000),
+	FRONTEND_ORIGIN: z.string().min(1).default("http://localhost:3001"),
+	MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
+	REDIS_URL: z.string().min(1).optional(),
+	REDIS_HOST: z.string().min(1).optional(),
+	REDIS_PORT: z.coerce.number().int().positive().optional(),
+	REDIS_PASSWORD: z.string().optional(),
+	REDIS_DB: z.coerce.number().int().min(0).default(0),
+	JWT_SECRET: z.string().min(16, "JWT_SECRET must be at least 16 characters"),
+	PICKUP_QR_SALT: z.string().min(8).optional(),
+	AWS_REGION: z.string().min(1).optional(),
+	S3_BUCKET: z.string().optional(),
+	UPLOADS_DIR: z.string().optional(),
+});
+
+const createSquadSchema = z.object({
+	product_id: objectIdOrKeySchema,
+});
+
+const squadIdParamsSchema = z.object({
+	id: objectIdOrKeySchema,
+});
+
+const joinSquadSchema = z.object({}).strict();
+
+const checkoutSchema = z.object({
+	payment_method: z.string().trim().min(1, "payment_method is required"),
+	idempotency_key: z.string().trim().min(8).optional(),
+	amount: z.coerce.number().positive().optional(),
+});
+
+const verifyPickupSchema = z.object({
+	qr_code: z.string().trim().min(1, "qr_code is required"),
+});
+
+const squadCapacitySchema = z.object({
+	current_squad_capacity: z.coerce
+		.number()
+		.int()
+		.min(MIN_SQUAD_CAPACITY)
+		.max(MAX_SQUAD_CAPACITY)
+		.default(DEFAULT_SQUAD_CAPACITY),
+});
+
+function validateEnv(env = process.env) {
+	return envSchema.parse(env);
+}
+
+module.exports = {
+	envSchema,
+	validateEnv,
+	createSquadSchema,
+	squadIdParamsSchema,
+	joinSquadSchema,
+	checkoutSchema,
+	verifyPickupSchema,
+	squadCapacitySchema,
+	objectIdOrKeySchema,
+};

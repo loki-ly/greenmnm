@@ -7,6 +7,7 @@
  */
 require("dotenv").config();
 const express = require("express");
+const path = require("path");
 const cookieParser = require("cookie-parser");
 const { validateEnv } = require("./src/validators/schema");
 const { getRedisClient } = require("./src/config/redis");
@@ -24,6 +25,7 @@ app.use(cookieParser());
 
 // Allow requests from the frontend (enable CORS for local dev)
 // This is intentionally permissive for local development only.
+// MUST come before all other middleware and route handlers
 const FRONTEND_ORIGIN = env.FRONTEND_ORIGIN;
 app.use((req, res, next) => {
 	// Allow the frontend origin to make requests and send cookies
@@ -44,6 +46,13 @@ app.use((req, res, next) => {
 	if (req.method === "OPTIONS") return res.sendStatus(200);
 	next();
 });
+
+// Serve static files for uploads (images, documents, etc.)
+// Must be after CORS middleware so CORS headers are included
+// Navigate up one level from backend directory to find uploads folder
+const uploadsDir = path.join(__dirname, "..", "uploads");
+console.log(`Serving static files from: ${uploadsDir}`);
+app.use("/uploads", express.static(uploadsDir));
 
 // Mount API routes under /api
 app.use("/api", apiRoutes);

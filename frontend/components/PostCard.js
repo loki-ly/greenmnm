@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import Link from 'next/link';
+import { getPostImageUrl } from '../utils/post';
 
 export default function PostCard({ post, user, onLike, onComment, onRate, onDelete }) {
 	const [showComments, setShowComments] = useState(false);
@@ -77,7 +78,7 @@ export default function PostCard({ post, user, onLike, onComment, onRate, onDele
 			{post.pictureUrl && (
 				<div className="w-full max-h-96 overflow-hidden bg-gray-200">
 					<img
-						src={post.pictureUrl}
+						src={getPostImageUrl(post.pictureUrl)}
 						alt="Post"
 						className="w-full h-full object-cover"
 					/>

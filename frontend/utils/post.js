@@ -3,6 +3,19 @@
  * - HTTP client functions for all post-related API calls
  */
 const API_URL = 'http://localhost:3000/api';
+const API_BASE = 'http://localhost:3000';
+
+/**
+ * Get the full image URL for a post picture
+ * Handles both relative paths and absolute URLs
+ */
+export function getPostImageUrl(pictureUrl) {
+	if (!pictureUrl) return null;
+	// If it's already an absolute URL (starts with http), return as-is
+	if (pictureUrl.startsWith('http')) return pictureUrl;
+	// If it's a relative path, prepend the API base URL
+	return `${API_BASE}${pictureUrl}`;
+}
 
 /**
  * Create a new post

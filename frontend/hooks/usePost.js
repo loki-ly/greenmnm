@@ -89,9 +89,9 @@ export function useLikePost() {
 		setLoading(true);
 		try {
 			if (isLiked) {
-				return await postApi.unlikePost(postId);
-			} else {
 				return await postApi.likePost(postId);
+			} else {
+				return await postApi.unlikePost(postId);
 			}
 		} finally {
 			setLoading(false);

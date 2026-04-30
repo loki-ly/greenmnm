@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { getProductThumbnail, getFallbackImage } from "../utils/imageUtils";
+import AddToCartButton from "./AddToCartButton";
 
 export default function ProductCard({ product }) {
 	const [imageError, setImageError] = useState(false);
@@ -86,18 +87,22 @@ export default function ProductCard({ product }) {
 				</div>
 
 				{/* Actions */}
-				<div className="flex items-center justify-between gap-2">
-					<Link
-						href={"/products/" + id}
-						className="flex-1 text-center text-sm p-2 text-blue-800 hover:underline"
-					>
-						View Details
-					</Link>
-					<button className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700 transition">
-						Add to Cart
-					</button>
-				</div>
+			<div className="flex flex-col gap-2">
+				<Link
+					href={"/products/" + id}
+					className="text-center text-sm p-2 text-blue-800 hover:underline"
+				>
+					View Details
+				</Link>
+				<AddToCartButton
+					productId={id}
+					productName={title}
+					quantity={1}
+					className="w-full"
+					label="Add to Cart"
+				/>
 			</div>
+		</div>
 		</article>
 	);
 }

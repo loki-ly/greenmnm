@@ -15,6 +15,7 @@ const searchRoutes = require("./searchRoutes");
 const chatRoutes = require("./chatRoutes");
 const postRoutes = require("./postRoutes");
 const notificationRoutes = require("./notificationRoutes");
+const cartRoutes = require("./cartRoutes");
 
 // Mount sub-routers
 router.use("/users", userRoutes);
@@ -27,5 +28,6 @@ router.use("/search", searchRoutes);
 router.use("/chats", chatRoutes);
 router.use("/posts", postRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/cart", cartRoutes);
 
 module.exports = router;

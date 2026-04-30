@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { useNotifications } from "../hooks/usePost";
+import CartIcon from "./CartIcon";
 
 export default function Header() {
 	const [user, setUser] = useState(null);
@@ -152,9 +153,7 @@ export default function Header() {
 						)}
 
 						{/* Shopping Cart */}
-						<button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors text-slate-600 dark:text-slate-400 hover:text-teal-600">
-							🛒
-						</button>
+						<CartIcon />
 
 						{/* Notifications */}
 					{user && (

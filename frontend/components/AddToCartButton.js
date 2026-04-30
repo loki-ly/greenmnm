@@ -2,9 +2,11 @@
  * AddToCart Button Component
  * - Reusable component for adding products to cart
  * - Shows loading state and error messages
+ * - Redirects to login if not authenticated
  * - Can be used in ProductCard or standalone
  */
 import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import { useCart } from '../hooks/useCart';
 
 export default function AddToCartButton({
@@ -16,6 +18,7 @@ export default function AddToCartButton({
 	quantity = 1,
 	label = 'Add to Cart',
 }) {
+	const router = useRouter();
 	const { addItem } = useCart();
 	const [loading, setLoading] = useState(false);
 	const [message, setMessage] = useState('');
@@ -46,6 +49,12 @@ export default function AddToCartButton({
 				setMessage('');
 			}, 3000);
 		} catch (err) {
+			// Check if error is 401 Unauthorized (not logged in)
+			if (err.message && err.message.includes('401')) {
+				router.push('/login');
+				return;
+			}
+
 			const errorMsg =
 				err.message ||
 				'Failed to add item to cart. Please try again.';
@@ -100,3 +109,4 @@ export default function AddToCartButton({
 		</div>
 	);
 }
+

@@ -25,6 +25,12 @@ export function useCart() {
 			const data = await cartApi.getCart();
 			setCart(data);
 		} catch (err) {
+			// Silently handle 401 Unauthorized (user not logged in)
+			// This is expected on public pages like login/register
+			if (err.status === 401) {
+				setLoading(false);
+				return;
+			}
 			setError(err.message);
 			console.error("Error fetching cart:", err);
 		} finally {

@@ -33,12 +33,21 @@ export async function apiCall(url, options = {}) {
 			const enrichedError = new Error(errorMessage);
 			enrichedError.status = response.status;
 			enrichedError.payload = error;
+			
+			// Don't log 401 errors - these are expected for unauthenticated requests
+			if (response.status !== 401) {
+				console.error("API Error:", enrichedError);
+			}
+			
 			throw enrichedError;
 		}
 
 		return await response.json();
 	} catch (error) {
-		console.error("API Error:", error);
+		// Only log if it's not already logged above (i.e., not an API error with 401)
+		if (!error.status || error.status !== 401) {
+			console.error("API Error:", error);
+		}
 		throw error;
 	}
 }

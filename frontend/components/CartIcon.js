@@ -3,14 +3,47 @@
  * - Shows cart item count in header
  * - Links to cart page
  * - Updates in real-time as items are added/removed
+ * - Only visible when user is authenticated
  */
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useCart } from '../hooks/useCart';
 
 export default function CartIcon() {
 	const { cart, loading } = useCart();
+	const [isAuthenticated, setIsAuthenticated] = useState(false);
 	const itemCount = cart.item_count || 0;
+
+	// Check if user is authenticated
+	useEffect(() => {
+		let mounted = true;
+
+		async function checkAuth() {
+			try {
+				const res = await fetch('http://localhost:3000/api/auth/me', {
+					credentials: 'include',
+				});
+				if (mounted) {
+					setIsAuthenticated(res.ok);
+				}
+			} catch (err) {
+				if (mounted) {
+					setIsAuthenticated(false);
+				}
+			}
+		}
+
+		checkAuth();
+
+		return () => {
+			mounted = false;
+		};
+	}, []);
+
+	// Don't show cart icon if not authenticated
+	if (!isAuthenticated) {
+		return null;
+	}
 
 	return (
 		<Link 
